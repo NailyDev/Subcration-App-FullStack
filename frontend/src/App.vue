@@ -1,0 +1,92 @@
+<script setup>
+import { ref } from 'vue'
+import Header from './components/views/Header.vue'
+console.log(Header)
+const formData = ref({
+  platform: '',
+  price: '',
+  date: '',
+  period: ''
+})
+
+const subscriptions = ref([])
+</script>
+
+<template>
+  <div>
+    <Header />
+    
+    <!-- Форма создания (остаётся без изменений) -->
+    <div class="flex items-center justify-center mt-8">
+      <div class="bg-gray-500 w-[600px] rounded-lg p-6">
+        <p class="text-white text-center text-xl mb-4">Создать информацию о подписке...</p>
+        
+        <input 
+          v-model="formData.platform"
+          class="w-full h-[40px] rounded mb-3 px-3" 
+          type="text" 
+          placeholder="Введите название платформы..."
+        >
+        
+        <input 
+          v-model="formData.price"
+          class="w-full h-[40px] rounded mb-3 px-3" 
+          type="number" 
+          placeholder="Введите цену"
+        >
+        
+        <input 
+          v-model="formData.date"
+          class="w-full h-[40px] rounded mb-3 px-3" 
+          type="date" 
+          placeholder="Введите дату оплаты"
+        >
+        
+        <input 
+          v-model="formData.period"
+          class="w-full h-[40px] rounded mb-3 px-3" 
+          type="text" 
+          placeholder="Введите срок подписки (month/year)"
+        >
+        
+        <div class="flex justify-center mt-6">
+          <button 
+            @click="addSubscription"
+            class="cursor-pointer bg-cyan-200 px-6 py-2 rounded hover:bg-cyan-300 transition"
+          >
+            Отправить
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Карточки подписок -->
+    <div class="container mx-auto px-4 py-8">
+      <h2 class="text-2xl font-bold mb-6">Мои подписки</h2>
+      
+      <div v-if="subscriptions.length === 0" class="text-gray-500 text-center py-8">
+        Нет подписок. Добавьте первую!
+      </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div 
+          v-for="sub in subscriptions" 
+          :key="sub.id"
+          class="bg-white rounded-lg shadow p-6 border border-gray-200"
+        >
+          <h3 class="text-xl font-bold text-gray-800 mb-2">{{ sub.name }}</h3>
+          <p class="text-gray-600">💰 Цена: {{ sub.price }} {{ sub.currency }}</p>
+          <p class="text-gray-600">📅 Следующее списание: {{ new Date(sub.nextBillingDate).toLocaleDateString() }}</p>
+          <p class="text-gray-600">⏱ Период: {{ sub.period }}</p>
+          <button 
+            @click="deleteSubscription(sub.id)"
+            class="mt-4 bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 transition"
+          >
+            Удалить
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
