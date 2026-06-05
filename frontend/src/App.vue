@@ -56,7 +56,13 @@ formData.value = {
       period: ''
 }
 }
+const deleteSubscription = async (id) => {
+  await fetch (`http://localhost:3000/api/subscriptions/${id}`, {
+    method: "DELETE"
+  })
 
+  subscriptions.value = subscriptions.value.filter(sub => sub.id !== id)
+} 
 
 </script>
 
@@ -122,9 +128,9 @@ formData.value = {
           :key="sub.id"
           class="bg-white rounded-lg shadow p-6 border border-gray-200"
         >
-          <h3 class="text-xl font-bold text-gray-800 mb-2">{{ sub.name }}</h3>
-          <p class="text-gray-600">💰 Цена: {{ sub.price }} {{ sub.currency }}</p>
-          <p class="text-gray-600">📅 Следующее списание: {{ new Date(sub.nextBillingDate).toLocaleDateString() }}</p>
+          <h3 class="text-xl font-bold text-gray-800 mb-2">{{ sub.platform }}</h3>
+          <p class="text-gray-600">💰 Цена: {{ sub.price }} ₽</p>
+          <p class="text-gray-600">📅 Дата оплаты: {{ sub.date }}</p>
           <p class="text-gray-600">⏱ Период: {{ sub.period }}</p>
           <button 
             @click="deleteSubscription(sub.id)"
