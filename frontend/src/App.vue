@@ -1,7 +1,7 @@
 <script setup>
 import { ref } from 'vue'
 import Header from './components/views/Header.vue'
-console.log(Header)
+
 const formData = ref({
   platform: '',
   price: '',
@@ -10,6 +10,54 @@ const formData = ref({
 })
 
 const subscriptions = ref([])
+
+const addSubscription = async () => {
+  console.log('Кнопка нажата, данные формы:', formData.value)
+  
+  if (!formData.value.platform || !formData.value.price) {
+    alert('Заполните название и цену')
+    return
+  }
+  
+  try {
+    const response = await fetch('http://localhost:3000/api/subscriptions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        platform: formData.value.platform,
+        price: formData.value.price,
+        date: formData.value.date,
+        period: formData.value.period
+      })
+    })
+    
+    const result = await response.json()
+    console.log('Ответ бэка:', result)
+    alert('Подписка отправлена на бэк!')
+    
+  } catch (error) {
+    console.error('Ошибка при отправке:', error)
+    alert('Ошибка соединения с бэком. Запущен ли сервер?')
+  }
+  subscriptions.value.push({
+  id: Date.now(),
+  platform: formData.value.platform,
+  price: formData.value.price,
+  period: formData.value.period || "Не указана", 
+  date: formData.value.date || "Не указана"
+})
+
+formData.value = {
+      platform: '',
+      price: '',
+      date: '',
+      period: ''
+}
+}
+
+
 </script>
 
 <template>

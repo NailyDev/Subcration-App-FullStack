@@ -1,8 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common'
 
 @Injectable()
 export class AppService {
-  getHello(): string {
-    return 'Hello World!';
+  createSubscriptions(data: {platform: string, price: number}){
+    console.log("Получено с фронта", data.platform, data.price)
+    return {message: `Подписка ${data.platform} создана`}
+
   }
 }
