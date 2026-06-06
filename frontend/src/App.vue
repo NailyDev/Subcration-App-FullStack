@@ -41,36 +41,48 @@ const addSubscription = async () => {
     console.error('Ошибка при отправке:', error)
     alert('Ошибка соединения с бэком. Запущен ли сервер?')
   }
+  
   subscriptions.value.push({
-  id: Date.now(),
-  platform: formData.value.platform,
-  price: formData.value.price,
-  period: formData.value.period || "Не указана", 
-  date: formData.value.date || "Не указана"
-})
-
-formData.value = {
-      platform: '',
-      price: '',
-      date: '',
-      period: ''
-}
-}
-const deleteSubscription = async (id) => {
-  await fetch (`http://localhost:3000/api/subscriptions/${id}`, {
-    method: "DELETE"
+    id: Date.now(),
+    platform: formData.value.platform,
+    price: formData.value.price,
+    period: formData.value.period || "Не указана", 
+    date: formData.value.date || "Не указана"
   })
 
-  subscriptions.value = subscriptions.value.filter(sub => sub.id !== id)
-} 
+  formData.value = {
+    platform: '',
+    price: '',
+    date: '',
+    period: ''
+  }
+}
 
-</script>
+const deleteSubscription = async (id) => {
+  await fetch(`http://localhost:3000/api/subscriptions/${id}`, {
+    method: "DELETE"
+  })
+  subscriptions.value = subscriptions.value.filter(sub => sub.id !== id)
+}
+
+const checkDaysLeft = async (id) => {
+  try {
+    const response = await fetch(`http://localhost:3000/dateCalculateSubscription/${id}`)
+    const daysLeft = await response.json()
+    console.log('Дней осталось:', daysLeft)
+    alert(`До оплаты осталось: ${daysLeft} дней`)
+  } catch (error) {
+    console.error('Ошибка:', error)
+    alert('Ошибка при расчете дней')
+  }
+}
+</script> 
 
 <template>
   <div>
     <Header />
     
-    <!-- Форма создания (остаётся без изменений) -->
+    <!-- Форма создания -->
     <div class="flex items-center justify-center mt-8">
       <div class="bg-gray-500 w-[600px] rounded-lg p-6">
         <p class="text-white text-center text-xl mb-4">Создать информацию о подписке...</p>
@@ -132,15 +144,24 @@ const deleteSubscription = async (id) => {
           <p class="text-gray-600">💰 Цена: {{ sub.price }} ₽</p>
           <p class="text-gray-600">📅 Дата оплаты: {{ sub.date }}</p>
           <p class="text-gray-600">⏱ Период: {{ sub.period }}</p>
-          <button 
-            @click="deleteSubscription(sub.id)"
-            class="mt-4 bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 transition"
-          >
-            Удалить
-          </button>
+          
+          <!-- ✅ ДОБАВЬТЕ ЭТИ ДВЕ КНОПКИ -->
+          <div class="flex gap-2 mt-4">
+            <button 
+              @click="checkDaysLeft(sub.id)"
+              class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600 transition"
+            >
+              Проверить дни до оплаты
+            </button>
+            <button 
+              @click="deleteSubscription(sub.id)"
+              class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 transition"
+            >
+              Удалить
+            </button>
+          </div>
         </div>
       </div>
     </div>
   </div>
 </template>
-
